@@ -28,6 +28,8 @@ def parse_notebook(notebook_path: Path) -> list:
 
     changes, normalized_nb = nbformat.validator.normalize(nb)
 
+    # print(normalized_nb)
+
     for index, content in enumerate(normalized_nb.cells):
         notebook_dict = {}
         # print("cell type", content.cell_type)
@@ -51,7 +53,16 @@ def parse_notebook(notebook_path: Path) -> list:
                     output_dict.update({"text": trim_text(output.text)})
                 elif output.output_type == "execute_result" or output.output_type == "display_data":
                     # print("Data:", output.data['text/plain'])
-                    output_dict.update({"data": trim_text(output.data['text/plain'])})
+
+                    if "image/png" in output.data:
+                        output_dict.update({"image": trim_text("exists")})
+                    
+                    if "text/plain" in output.data:
+                        output_dict.update({"data": trim_text(output.data['text/plain'])})
+
+                    else:
+                        output_dict.update({"data": f"[no text, only: {list(output.data)}]"})
+
                 elif output.output_type == "error":
                     # print("Error name:", output.ename)
                     output_dict.update({"error_name": output.ename})
@@ -67,15 +78,15 @@ def parse_notebook(notebook_path: Path) -> list:
     return notebook_list
 
 
-
-
-
-
-
 if __name__ == "__main__":
-    notebook_list = parse_notebook("test_notebook/test_sample.ipynb")
+    # test_sample = parse_notebook("test_notebook/test_sample.ipynb")
+    # out_of_order = parse_notebook("test_notebook/out_of_order.ipynb")
+    charts = parse_notebook("test_notebook/charts.ipynb")
 
-    print(notebook_list)
+    # print(notebook_list[0])
+    # print(out_of_order)
+    print()
+    print(charts)
     
     
 
