@@ -8,7 +8,7 @@ load_dotenv()
 anthropic_api_key = os.environ.get("ANTHROPIC_API_KEY")
 
 
-def call_model(prompt: str, model_choice: str) -> str:
+def call_model(prompt: str,  instruction_prompt: str, model_choice: str = "claude-haiku-5-5") -> str:
     client = Anthropic(
         api_key=anthropic_api_key
     )
@@ -20,19 +20,24 @@ def call_model(prompt: str, model_choice: str) -> str:
         messages=[
             {
                 "role": "user",
-                "content": model_choice,
+                "content": prompt,
             }
         ],
-        model=explainer_model
+        model=model_choice,
+        system=instruction_prompt
     )
 
     for text_block in message.content:
-        model_output += text_block.text + "\n"
+
+        if text_block.type == "text":
+            model_output += text_block.text + "\n"
+        else:
+            continue
 
     return model_output
 
 
 if __name__ == "__main__":
-    model_output = call_model("hello claude")
+    model_output = call_model("hello claude", "I want you to reply in bahasa indonesia", reviewer_model)
 
     print(model_output)
